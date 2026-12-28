@@ -1,0 +1,60 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate project root and sync web assets
+        id: locate
+        run: |
+          if [ -d "android" ] && [ -d "www" ]; then
+            ROOT="."
+          elif [ -d "dar-design-android/android" ]; then
+            ROOT="dar-design-android"
+          else
+            FOUND=$(find . -maxdepth 4 -name "settings.gradle.kts" -print -quit)
+            if [ -z "$FOUND" ]; then
+              echo "ERROR: android folder was not found in repository. Please upload the android/ and www/ folders."
+              ls -la
+              exit 1
+            fi
+            ROOT=$(dirname "$(dirname "$FOUND")")
+          fi
+          echo "root=$ROOT" >> "$GITHUB_OUTPUT"
+          echo "Detected project root: $ROOT"
+          rm -rf "$ROOT/android/app/src/main/assets/www"
+          mkdir -p "$ROOT/android/app/src/main/assets/www"
+          cp -r "$ROOT/www/"* "$ROOT/android/app/src/main/assets/www/"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: ${{ steps.locate.outputs.root }}/android
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload ready-to-install APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dar-design-studio-apk
+          path: ${{ steps.locate.outputs.root }}/android/app/build/outputs/apk/debug/app-debug.apk
