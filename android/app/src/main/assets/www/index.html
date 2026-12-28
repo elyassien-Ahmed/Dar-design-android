@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#B88A44" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>دار ديزاين — استوديو التصميم الداخلي للأندرويد</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#E5C07B" stroke-width="2" stroke-linejoin="round">
+            <path d="M12 3L21 9.5V20H3V9.5L12 3Z"/>
+            <path d="M9 20V13H15V20"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">دار ديزاين</span>
+          <span class="brand-sub" id="projectNameLabel">شقة سكنية — مشروع جديد</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnTheme" title="تغيير المظهر (داكن / فاتح)" aria-label="تغيير المظهر">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnSaveCloud" title="حفظ المشروع" aria-label="حفظ المشروع">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnSettings" title="الإعدادات" aria-label="الإعدادات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- ==================== SCREEN 1: HOME ==================== -->
+      <section class="screen active" id="screen-home">
+        <div class="hero-card">
+          <div class="hero-kicker">✦ استوديو تصميم داخلي متكامل للأندرويد</div>
+          <h1 class="hero-title">صمّم شقتك كمهندس ديكور محترف</h1>
+          <p class="hero-desc">
+            صوّر أي غرفة أو ارفع فيديو الشقة أو المقاسات، وجرّب توزيع الفرش، ألوان الدهانات، طبقات الإضاءة، بديل الخشب والرخام، وتصاميم المطابخ والحمامات بمقارنة فورية قبل وبعد.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-go="capture">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              تصوير / رفع وسائط
+            </button>
+            <button class="btn btn-ghost-light" data-go="studio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              افتح الاستوديو
+            </button>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <div class="hero-stat-val" id="statRoomsCount">4</div>
+              <div class="hero-stat-lbl">غرف بالمشروع</div>
+            </div>
+            <div>
+              <div class="hero-stat-val" id="statTotalArea">54.2 م²</div>
+              <div class="hero-stat-lbl">إجمالي المساحة</div>
+            </div>
+            <div>
+              <div class="hero-stat-val" id="statStylesCount">6 أنماط</div>
+              <div class="hero-stat-lbl">مودرن • نيوكلاسيك</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2 class="section-title">إجراءات سريعة</h2>
+        </div>
+        <div class="grid-2 grid-4-lg">
+          <button class="quick-action" data-go="capture" data-focus="photo">
+            <div class="quick-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </div>
+            <div class="quick-title">التقاط صورة</div>
+            <div class="quick-desc">افتح كاميرا الأندرويد وصمم فوراً</div>
+          </button>
+          <button class="quick-action" data-go="capture" data-focus="video">
+            <div class="quick-icon terra">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            </div>
+            <div class="quick-title">استيراد فيديو</div>
+            <div class="quick-desc">استخراج لقطات تلقائية لكل غرفة</div>
+          </button>
+          <button class="quick-action" data-go="planner">
+            <div class="quick-icon sage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            </div>
+            <div class="quick-title">المخطط والفرش</div>
+            <div class="quick-desc">توزيع ٢D ومثلث عمل المطبخ</div>
+          </button>
+          <button class="quick-action" data-go="boq">
+            <div class="quick-icon info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <div class="quick-title">المقايسة والتكلفة</div>
+            <div class="quick-desc">حساب الدهان والسيراميك والسبوتات</div>
+          </button>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">غرف المشروع الحالية</h2>
+            <p class="section-sub">اضغط على أي غرفة لفتحها مباشرة في الاستوديو أو المخطط</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btnQuickNewRoom">+ غرفة جديدة</button>
+        </div>
+        <div class="h-scroll" id="homeRoomsStrip"></div>
+
+        <div class="section-head">
+          <h2 class="section-title">نصائح هندسية من الاستوديو</h2>
+        </div>
+        <div class="card">
+          <div class="flex-row mb-2">
+            <span class="badge">قاعدة 60-30-10</span>
+            <span class="badge sage">إضاءة 3000K</span>
+            <span class="badge info">مثلث المطبخ</span>
+          </div>
+          <p class="muted" id="designerTipBox" style="line-height:1.7;margin:0;color:var(--ink-secondary);font-size:13px;"></p>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: CAPTURE & MEASUREMENTS ==================== -->
+      <section class="screen" id="screen-capture">
+        <div class="section-head" style="margin-top:0">
+          <div>
+            <h2 class="section-title">التصوير، الفيديو والمقاسات</h2>
+            <p class="section-sub">ارفع صور أو فيديو الشقة أو التقط بالكاميرا وأدخل المقاسات الفعلية</p>
+          </div>
+        </div>
+
+        <div class="desktop-split">
+          <div>
+            <div class="capture-grid">
+              <label class="capture-tile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <strong>تصوير بالكاميرا</strong>
+                <span>صورة مباشرة للغرفة</span>
+                <input type="file" id="inputCameraPhoto" accept="image/*" capture="environment" />
+              </label>
+
+              <label class="capture-tile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                <strong>تصوير فيديو</strong>
+                <span>جولة مصوّرة بالشقة</span>
+                <input type="file" id="inputCameraVideo" accept="video/*" capture="environment" />
+              </label>
+
+              <label class="capture-tile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <strong>رفع صورة / مخطط</strong>
+                <span>من المعرض أو الملفات</span>
+                <input type="file" id="inputGalleryPhoto" accept="image/*" />
+              </label>
+
+              <label class="capture-tile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <strong>رفع فيديو جولة</strong>
+                <span>استخراج 6 لقطات ذكية</span>
+                <input type="file" id="inputGalleryVideo" accept="video/*" />
+              </label>
+            </div>
+
+            <!-- Video Frame Extractor Box -->
+            <div class="card hidden" id="videoExtractorCard">
+              <div class="flex-between mb-2">
+                <strong style="font-size:13.5px">🎞️ استخراج لقطات من الفيديو</strong>
+                <span class="badge" id="videoStatusBadge">جاري التحليل...</span>
+              </div>
+              <video id="hiddenVideoPlayer" class="hidden" muted playsinline></video>
+              <div class="video-frames-strip" id="videoFramesStrip"></div>
+              <div class="flex-row mt-2">
+                <button class="btn btn-primary btn-sm" id="btnUseSelectedFrame">اعتماد اللقطة للغرفة الحالية</button>
+                <button class="btn btn-outline btn-sm" id="btnAddFrameAsRoom">إضافة كغرفة جديدة</button>
+              </div>
+            </div>
+
+            <!-- Measurements Form -->
+            <div class="card">
+              <div class="flex-between mb-2">
+                <strong style="font-size:14px">📐 بيانات ومقاسات الغرفة</strong>
+                <span class="badge sage" id="liveAreaBadge">22.68 م²</span>
+              </div>
+              <div class="input-row">
+                <div class="field">
+                  <label>اسم الغرفة</label>
+                  <input class="input" id="fRoomName" placeholder="مثال: ريسبشن رئيسي" />
+                </div>
+                <div class="field">
+                  <label>نوع الفراغ</label>
+                  <select id="fRoomType"></select>
+                </div>
+              </div>
+              <div class="input-row-3">
+                <div class="field">
+                  <label>الطول (م)</label>
+                  <input class="input" type="number" step="0.05" min="1" id="fRoomL" />
+                </div>
+                <div class="field">
+                  <label>العرض (م)</label>
+                  <input class="input" type="number" step="0.05" min="1" id="fRoomW" />
+                </div>
+                <div class="field">
+                  <label>الارتفاع (م)</label>
+                  <input class="input" type="number" step="0.05" min="2.2" id="fRoomH" />
+                </div>
+              </div>
+              <div class="input-row">
+                <div class="field">
+                  <label>عدد الأبواب</label>
+                  <input class="input" type="number" min="0" max="6" id="fRoomDoors" />
+                </div>
+                <div class="field">
+                  <label>عدد الشبابيك</label>
+                  <input class="input" type="number" min="0" max="8" id="fRoomWindows" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label>مرفق مخطط هندسي أو ملف مقاسات (صورة كروكي / CSV / JSON)</label>
+                <div class="flex-row">
+                  <label class="btn btn-outline btn-sm" style="position:relative;overflow:hidden">
+                    📎 رفع صورة كروكي / بلان
+                    <input type="file" id="inputFloorplan" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer" />
+                  </label>
+                  <label class="btn btn-outline btn-sm" style="position:relative;overflow:hidden">
+                    📄 استيراد مقاسات CSV/JSON
+                    <input type="file" id="inputMeasureFile" accept=".csv,.json,.txt" style="position:absolute;inset:0;opacity:0;cursor:pointer" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="flex-row mt-2">
+                <button class="btn btn-primary" id="btnSaveRoomMeasures">حفظ المقاسات</button>
+                <button class="btn btn-outline" id="btnAddNewRoom">إضافة غرفة جديدة</button>
+                <button class="btn btn-outline btn-sm" id="btnOpenRoomInStudio">افتح بالتصميم ←</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Saved Rooms List -->
+          <div>
+            <div class="card">
+              <div class="flex-between mb-2">
+                <strong style="font-size:14px">🏠 غرف الشقة المسجلة</strong>
+                <span class="badge" id="roomsListBadge">4 غرف</span>
+              </div>
+              <div id="roomsListContainer"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: DESIGN STUDIO ==================== -->
+      <section class="screen" id="screen-studio">
+        <div class="flex-between mb-2">
+          <div>
+            <h2 class="section-title" id="studioRoomHeading">استوديو التصميم — ريسبشن</h2>
+            <p class="section-sub">اسحب الخط للمقارنة قبل/بعد أو اختر أداة الدهان أو الديكور أو الإضاءة</p>
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-outline btn-sm" id="btnExportDesign">💾 حفظ الصورة</button>
+          </div>
+        </div>
+
+        <div class="desktop-split">
+          <div>
+            <!-- Live Canvas Viewport -->
+            <div class="studio-viewport">
+              <canvas id="studioCanvas"></canvas>
+              <div class="compare-labels" id="compareLabels">
+                <span class="compare-tag">قبل التصميم</span>
+                <span class="compare-tag" style="border-color:rgba(240,210,152,0.55);color:#F0D298">بعد التصميم</span>
+              </div>
+              <div class="compare-handle" id="compareHandle" style="left:52%">
+                <div class="compare-knob">↔</div>
+              </div>
+            </div>
+
+            <!-- Interactive Canvas Tool Mode Bar -->
+            <div class="planner-toolbar">
+              <button class="chip-btn active" data-stool="compare">↔ قبل / بعد</button>
+              <button class="chip-btn" data-stool="paint">🖌️ دهان جدار</button>
+              <button class="chip-btn" data-stool="erase">🧽 ممحاة</button>
+              <button class="chip-btn" data-stool="spot">💡 وضع سبوت</button>
+              <button class="chip-btn" data-stool="move">✋ تحريك ديكور</button>
+            </div>
+
+            <!-- Room Switcher inside Studio -->
+            <div class="section-head" style="margin:14px 0 8px">
+              <span style="font-size:12.5px;font-weight:800">مقترحات الأنماط السريعة (بضغطة واحدة)</span>
+            </div>
+            <div class="h-scroll" id="conceptsStrip"></div>
+          </div>
+
+          <div>
+            <!-- Studio Category Tabs -->
+            <div class="seg-tabs" style="margin-top:0">
+              <button class="seg-tab active" data-stab="paint">الدهانات</button>
+              <button class="seg-tab" data-stab="lighting">الإضاءة</button>
+              <button class="seg-tab" data-stab="decor">الديكورات</button>
+              <button class="seg-tab" data-stab="kb">مطبخ/حمام</button>
+            </div>
+
+            <!-- TAB: Paints -->
+            <div class="card" id="stab-paint">
+              <div class="flex-between mb-2">
+                <strong style="font-size:13.5px">🎨 ألوان الدهانات</strong>
+                <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;cursor:pointer">
+                  <input type="checkbox" id="chkAutoTint" checked style="accent-color:var(--gold)" />
+                  تلوين تلقائي للحائط
+                </label>
+              </div>
+              <div class="swatch-grid" id="paintSwatchesGrid"></div>
+              <div class="input-row mt-3">
+                <div class="field" style="margin:0">
+                  <label>قوة اللون: <span id="lblTintStrength">34%</span></label>
+                  <input type="range" id="rngTintStrength" min="5" max="80" value="34" />
+                </div>
+                <div class="field" style="margin:0">
+                  <label>حجم الفرشاة: <span id="lblBrushSize">38</span></label>
+                  <input type="range" id="rngBrushSize" min="14" max="90" value="38" />
+                </div>
+              </div>
+              <div class="flex-row mt-2">
+                <input type="color" id="inputCustomColor" value="#EFE5D6" style="width:42px;height:34px;border-radius:8px;border:1px solid var(--line-strong);cursor:pointer;padding:2px;background:var(--bg)" />
+                <span class="muted">لون مخصص</span>
+                <button class="btn btn-outline btn-sm" id="btnClearPaint" style="margin-inline-start:auto">مسح الفرشاة</button>
+              </div>
+              <div class="section-head" style="margin:14px 0 8px">
+                <span style="font-size:12.5px;font-weight:800">باليتات 60-30-10 الاحترافية</span>
+              </div>
+              <div class="grid-2" id="palettes603010Grid"></div>
+              <div class="alert-box info" id="paintCalcHint"></div>
+            </div>
+
+            <!-- TAB: Lighting -->
+            <div class="card hidden" id="stab-lighting">
+              <strong style="font-size:13.5px">💡 درجة حرارة الإضاءة (Kelvin)</strong>
+              <div id="lightingPresetsList" class="mt-2"></div>
+              <div class="input-row mt-3">
+                <div class="field" style="margin:0">
+                  <label>سطوع الإضاءة: <span id="lblBright">100%</span></label>
+                  <input type="range" id="rngBright" min="65" max="135" value="100" />
+                </div>
+                <div class="field" style="margin:0">
+                  <label>التباين: <span id="lblContrast">104%</span></label>
+                  <input type="range" id="rngContrast" min="80" max="135" value="104" />
+                </div>
+              </div>
+              <div class="flex-row mt-2">
+                <button class="btn btn-primary btn-sm" id="btnSpotMode">إضافة سبوت على الصورة</button>
+                <button class="btn btn-outline btn-sm" id="btnClearSpots">مسح السبوتات</button>
+              </div>
+              <div class="alert-box" id="lightingCalcHint"></div>
+            </div>
+
+            <!-- TAB: Decor -->
+            <div class="card hidden" id="stab-decor">
+              <strong style="font-size:13.5px">🪵 مكتبة الديكورات والتكسية</strong>
+              <p class="muted" style="margin:4px 0 10px">اضغط لإضافة العنصر على الصورة ثم اسحبه وحجّمه بحرية</p>
+              <div class="decor-grid" id="decorCatalogGrid"></div>
+              <div class="flex-row mt-3" id="decorEditBar">
+                <button class="btn btn-outline btn-sm" id="btnDecorGrow">تكبير +</button>
+                <button class="btn btn-outline btn-sm" id="btnDecorShrink">تصغير -</button>
+                <button class="btn btn-terra btn-sm" id="btnDecorDel">حذف المحدد</button>
+              </div>
+              <div class="alert-box info mt-2" id="styleDecorTipsBox"></div>
+            </div>
+
+            <!-- TAB: Kitchen & Bath -->
+            <div class="card hidden" id="stab-kb">
+              <strong style="font-size:13.5px">🍳 خامة سطح المطبخ وتجهيزاته</strong>
+              <div class="field mt-2">
+                <label>اختيار الرخام / الكاونتر</label>
+                <select id="selKitchenMat"></select>
+              </div>
+              <div id="kitchenChecklistBox" class="mt-2"></div>
+              <hr style="border:none;border-top:1px solid var(--line);margin:14px 0" />
+              <strong style="font-size:13.5px">🛁 مواصفات الحمام الاحترافية</strong>
+              <div id="bathChecklistBox" class="mt-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: 2D FLOOR PLANNER ==================== -->
+      <section class="screen" id="screen-planner">
+        <div class="flex-between mb-2">
+          <div>
+            <h2 class="section-title" id="plannerRoomHeading">المخطط الهندسي ٢D وتوزيع الفرش</h2>
+            <p class="section-sub">اسحب القطع لتعديل مواقعها بمقياس رسم حقيقي (المربع = 50 سم)</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btnExportPlan">📐 تصدير المخطط</button>
+        </div>
+
+        <div class="desktop-split">
+          <div>
+            <div class="planner-wrap">
+              <canvas id="plannerCanvas"></canvas>
+            </div>
+            <div class="planner-toolbar">
+              <button class="chip-btn active" id="btnToggleSpots">💡 شبكة السبوتات</button>
+              <button class="chip-btn active" id="btnToggleTriangle">📐 مثلث المطبخ</button>
+              <button class="chip-btn" id="btnRotatePlanItem">↻ تدوير 90°</button>
+              <button class="chip-btn" id="btnDeletePlanItem" style="color:var(--terra)">🗑 حذف قطعة</button>
+            </div>
+            <div id="plannerDiagnostics"></div>
+          </div>
+
+          <div>
+            <div class="card">
+              <strong style="font-size:13.5px">⚡ توزيع ذكي مقترح</strong>
+              <p class="muted" style="margin:3px 0 8px">أنشئ توزيعاً هندسياً مثالياً للغرفة الحالية بضغطة واحدة</p>
+              <div class="flex-row" id="autoLayoutBtns"></div>
+            </div>
+
+            <div class="card">
+              <strong style="font-size:13.5px">🛋️ إضافة قطع أثاث / أجهزة</strong>
+              <p class="muted" style="margin:3px 0 10px">مكتبة متخصصة حسب نوع الغرفة بمقاسات فعلية بالسنتيمتر</p>
+              <div class="decor-grid" id="furnitureLibraryGrid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 5: BOQ & REPORT ==================== -->
+      <section class="screen" id="screen-boq">
+        <div class="flex-between mb-2 no-print">
+          <div>
+            <h2 class="section-title">المقايسة التقديرية وتقرير العميل</h2>
+            <p class="section-sub">حساب تلقائي للدهانات، السيراميك، الإضاءة، الفرش، المطابخ والحمامات</p>
+          </div>
+          <div class="flex-row">
+            <select id="selCurrency" style="width:auto;min-height:36px;padding:4px 10px;font-size:12px"></select>
+            <button class="btn btn-primary btn-sm" id="btnPrintReport">🖨️ طباعة / PDF</button>
+          </div>
+        </div>
+
+        <div class="kpi-strip" id="boqKpiStrip"></div>
+
+        <div class="card">
+          <div class="flex-between mb-2">
+            <div>
+              <strong style="font-size:15px" id="boqActiveRoomTitle">مقايسة الغرفة الحالية</strong>
+              <div class="muted" id="boqActiveRoomMeta"></div>
+            </div>
+            <span class="badge" id="boqRoomTotalBadge">—</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="boq-table">
+              <thead>
+                <tr>
+                  <th>البند</th>
+                  <th>المواصفة</th>
+                  <th>الكمية</th>
+                  <th>التكلفة</th>
+                </tr>
+              </thead>
+              <tbody id="boqTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:14px">📊 ملخص ميزانية الشقة بالكامل</strong>
+          <div style="overflow-x:auto" class="mt-2">
+            <table class="boq-table">
+              <thead>
+                <tr>
+                  <th>الغرفة</th>
+                  <th>النمط</th>
+                  <th>المساحة</th>
+                  <th>التكلفة التقديرية</th>
+                </tr>
+              </thead>
+              <tbody id="boqProjectBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <strong style="font-size:14px">💾 إدارة المشروع والنسخ الاحتياطي</strong>
+          <div class="flex-row mt-2">
+            <button class="btn btn-outline btn-sm" id="btnExportJSON">تصدير ملف المشروع (JSON)</button>
+            <label class="btn btn-outline btn-sm" style="position:relative;overflow:hidden">
+              استيراد مشروع
+              <input type="file" id="inputImportJSON" accept=".json" style="position:absolute;inset:0;opacity:0;cursor:pointer" />
+            </label>
+            <button class="btn btn-outline btn-sm" id="btnOpenApkGuide">📱 تثبيت / تحويل إلى APK</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Android-style Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <button class="nav-btn active" data-nav="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button class="nav-btn" data-nav="capture">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>التصوير</span>
+      </button>
+      <button class="nav-btn" data-nav="studio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4h7.6l-6 4.6 2.3 7-6.3-4.6L5.7 21l2.3-7-6-4.6h7.6z"/></svg>
+        <span>التصميم</span>
+      </button>
+      <button class="nav-btn" data-nav="planner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        <span>المخطط</span>
+      </button>
+      <button class="nav-btn" data-nav="boq">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>المقايسة</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">إعدادات التطبيق والمشروع</h3>
+        <button class="icon-btn" id="btnCloseSettings" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="field">
+        <label>اسم المشروع / الشقة</label>
+        <input class="input" id="setProjectName" />
+      </div>
+      <div class="field">
+        <label>اسم المصمم / العميل (يظهر في تقرير الطباعة)</label>
+        <input class="input" id="setClientName" placeholder="مثال: م. أحمد فتحي" />
+      </div>
+      <div class="field">
+        <label>مفتاح ذكاء اصطناعي خارجي (اختياري — Gemini / OpenAI للريندر الواقعي مستقبلاً)</label>
+        <input class="input" id="setAiKey" type="password" placeholder="يُحفظ محلياً على جهازك فقط" />
+      </div>
+      <div class="alert-box info" id="serverSyncStatus">
+        وضع العمل: <strong>محلي + متاح دون إنترنت (Offline PWA)</strong>
+      </div>
+      <div class="flex-row mt-3">
+        <button class="btn btn-primary btn-block" id="btnSaveSettings">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Android APK Guide Modal -->
+  <div class="modal-backdrop" id="apkModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">تشغيل التطبيق على أندرويد وبناء APK</h3>
+        <button class="icon-btn" id="btnCloseApk" aria-label="إغلاق">✕</button>
+      </div>
+      <div style="font-size:13px;line-height:1.75;color:var(--ink-secondary)">
+        <p style="margin-top:0"><strong>1) تشغيل فوري كتطبيق أندرويد (PWA):</strong><br/>افتح رابط الشبكة المحلية من متصفح Chrome على هاتفك الأندرويد، ثم اضغط القائمة (⋮) ← <em>"تثبيت التطبيق / Add to Home screen"</em> ليظهر بأيقونة <strong>دار ديزاين</strong> ويعمل ملء الشاشة ودون إنترنت مع دعم الكاميرا والفيديو.</p>
+        <p><strong>2) تحويل مباشر إلى ملف APK:</strong><br/>يتضمن المشروع مجلد <code>android/</code> جاهزاً بكود Kotlin WebView كامل مع صلاحيات الكاميرا والفيديو والمعرض (<code>AndroidManifest.xml</code> و<code>MainActivity.kt</code>)، بالإضافة إلى <code>capacitor.config.json</code> لخيار Capacitor. راجع ملف <code>BUILD_ANDROID_APK.md</code> للخطوات المختصرة داخل Android Studio.</p>
+      </div>
+      <button class="btn btn-primary btn-block mt-3" id="btnInstallPwa" style="display:none">تثبيت التطبيق الآن على هذا الجهاز</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/samples.js"></script>
+  <script src="./js/calculators.js"></script>
+  <script src="./js/photo-studio.js"></script>
+  <script src="./js/planner.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
