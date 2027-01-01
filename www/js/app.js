@@ -312,6 +312,27 @@
     reader.readAsDataURL(file);
   }
 
+  // Native Android MediaMetadataRetriever callbacks
+  window.onNativeVideoFrames = function (frames) {
+    const badge = document.getElementById('videoStatusBadge');
+    if (Array.isArray(frames) && frames.length > 0) {
+      extractedFrames = frames;
+      selectedFrameIdx = 0;
+      badge.textContent = `تم استخراج ${extractedFrames.length} لقطات بنجاح`;
+      renderExtractedFrames();
+      toast(`✓ تم استخراج ${extractedFrames.length} لقطات من الفيديو`);
+    } else {
+      badge.textContent = 'لم يتم استخراج لقطات';
+      toast('لم نتمكن من استخراج صور من هذا الفيديو');
+    }
+  };
+
+  window.onNativeVideoError = function (msg) {
+    const badge = document.getElementById('videoStatusBadge');
+    badge.textContent = msg || 'تعذر قراءة الفيديو';
+    toast(msg || 'تعذر قراءة الفيديو — جرب فيديو آخر');
+  };
+
   function handleVideoFile(file) {
     if (!file) return;
     const card = document.getElementById('videoExtractorCard');
@@ -324,13 +345,33 @@
     strip.innerHTML = '';
     extractedFrames = [];
 
-    const url = URL.createObjectURL(file);
-    vid.src = url;
-    vid.muted = true;
-    vid.playsInline = true;
+    // Use native Android MediaMetadataRetriever when running inside the APK (handles H.265, 4K, MOV, MP4, 3GP)
+    if (window.AndroidBridge && typeof window.AndroidBridge.extractVideoFrames === 'function') {
+      try {
+        if (typeof window.AndroidBridge.hasSelectedVideo !== 'function' || window.AndroidBridge.hasSelectedVideo()) {
+          window.AndroidBridge.extractVideoFrames(6);
+          return;
+        }
+      } catch (_) {}
+    }
 
-    vid.onloadedmetadata = async () => {
-      const dur = Math.max(0.5, vid.duration || 5);
+    // Fallback HTML5 decoder for desktop / mobile browser PWA
+    const url = URL.createObjectURL(file);
+    let finished = false;
+    let started = false;
+
+    const cleanup = () => {
+      vid.onloadedmetadata = null;
+      vid.onloadeddata = null;
+      vid.onseeked = null;
+      vid.onerror = null;
+      try { URL.revokeObjectURL(url); } catch (_) {}
+    };
+
+    const runExtraction = async () => {
+      if (started || finished) return;
+      started = true;
+      const dur = Math.max(0.5, Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 5);
       const count = 6;
       const canvas = document.createElement('canvas');
       canvas.width = 960;
@@ -338,34 +379,66 @@
       const ctx = canvas.getContext('2d');
 
       for (let i = 0; i < count; i++) {
-        const t = Math.min(dur - 0.1, (dur / (count + 1)) * (i + 1));
+        const t = Math.min(Math.max(0.05, dur - 0.1), (dur / (count + 1)) * (i + 1));
         await new Promise((res) => {
+          let done = false;
+          const timer = setTimeout(() => {
+            if (!done) { done = true; res(); }
+          }, 3000);
           vid.onseeked = () => {
-            const vr = vid.videoWidth / vid.videoHeight || 4 / 3;
-            const cr = 960 / 720;
-            let dw = 960, dh = 720, dx = 0, dy = 0;
-            if (vr > cr) { dw = 720 * vr; dx = (960 - dw) / 2; }
-            else { dh = 960 / vr; dy = (720 - dh) / 2; }
-            ctx.fillStyle = '#000';
-            ctx.fillRect(0, 0, 960, 720);
-            ctx.drawImage(vid, dx, dy, dw, dh);
-            extractedFrames.push({ time: t.toFixed(1), dataUrl: canvas.toDataURL('image/jpeg', 0.82) });
-            res();
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            setTimeout(() => {
+              try {
+                const vw = vid.videoWidth || 960;
+                const vh = vid.videoHeight || 720;
+                const vr = vw / vh;
+                const cr = 960 / 720;
+                let dw = 960, dh = 720, dx = 0, dy = 0;
+                if (vr > cr) { dw = 720 * vr; dx = (960 - dw) / 2; }
+                else { dh = 960 / vr; dy = (720 - dh) / 2; }
+                ctx.fillStyle = '#110F0D';
+                ctx.fillRect(0, 0, 960, 720);
+                ctx.drawImage(vid, dx, dy, dw, dh);
+                extractedFrames.push({ time: t.toFixed(1), dataUrl: canvas.toDataURL('image/jpeg', 0.82) });
+              } catch (_) {}
+              res();
+            }, 80);
           };
-          vid.currentTime = t;
+          try { vid.currentTime = t; } catch (_) { clearTimeout(timer); res(); }
         });
       }
 
-      URL.revokeObjectURL(url);
-      badge.textContent = `تم استخراج ${extractedFrames.length} لقطات`;
-      selectedFrameIdx = 0;
-      renderExtractedFrames();
+      finished = true;
+      cleanup();
+      if (extractedFrames.length > 0) {
+        badge.textContent = `تم استخراج ${extractedFrames.length} لقطات`;
+        selectedFrameIdx = 0;
+        renderExtractedFrames();
+        toast(`✓ تم استخراج ${extractedFrames.length} لقطات من الفيديو`);
+      } else {
+        badge.textContent = 'تعذر استخراج لقطات من هذا الفيديو';
+        toast('جرب اختيار فيديو أقصر بصيغة MP4');
+      }
     };
 
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.preload = 'auto';
+    vid.onloadedmetadata = runExtraction;
+    vid.onloadeddata = runExtraction;
     vid.onerror = () => {
-      badge.textContent = 'تعذر قراءة صيغة الفيديو';
+      if (finished) return;
+      finished = true;
+      const code = vid.error ? ` (كود ${vid.error.code})` : '';
+      cleanup();
+      badge.textContent = 'تعذر قراءة صيغة الفيديو' + code;
       toast('يرجى اختيار فيديو بصيغة MP4 أو MOV أو WebM');
     };
+
+    vid.src = url;
+    try { vid.load(); } catch (_) {}
   }
 
   function renderExtractedFrames() {
@@ -812,10 +885,10 @@
     document.getElementById('btnCloseApk').addEventListener('click', () => apkModal.classList.remove('open'));
 
     // Capture inputs
-    document.getElementById('inputCameraPhoto').addEventListener('change', (e) => handlePhotoFile(e.target.files[0]));
-    document.getElementById('inputGalleryPhoto').addEventListener('change', (e) => handlePhotoFile(e.target.files[0]));
-    document.getElementById('inputCameraVideo').addEventListener('change', (e) => handleVideoFile(e.target.files[0]));
-    document.getElementById('inputGalleryVideo').addEventListener('change', (e) => handleVideoFile(e.target.files[0]));
+    document.getElementById('inputCameraPhoto').addEventListener('change', (e) => { handlePhotoFile(e.target.files[0]); e.target.value = ''; });
+    document.getElementById('inputGalleryPhoto').addEventListener('change', (e) => { handlePhotoFile(e.target.files[0]); e.target.value = ''; });
+    document.getElementById('inputCameraVideo').addEventListener('change', (e) => { handleVideoFile(e.target.files[0]); e.target.value = ''; });
+    document.getElementById('inputGalleryVideo').addEventListener('change', (e) => { handleVideoFile(e.target.files[0]); e.target.value = ''; });
     document.getElementById('inputMeasureFile').addEventListener('change', (e) => handleMeasurementsImport(e.target.files[0]));
     document.getElementById('inputFloorplan').addEventListener('change', (e) => {
       const f = e.target.files[0];
