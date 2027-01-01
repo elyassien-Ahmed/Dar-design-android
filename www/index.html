@@ -189,7 +189,7 @@
                 <strong style="font-size:13.5px">🎞️ استخراج لقطات من الفيديو</strong>
                 <span class="badge" id="videoStatusBadge">جاري التحليل...</span>
               </div>
-              <video id="hiddenVideoPlayer" class="hidden" muted playsinline></video>
+              <video id="hiddenVideoPlayer" muted playsinline preload="auto" style="position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0.001;pointer-events:none"></video>
               <div class="video-frames-strip" id="videoFramesStrip"></div>
               <div class="flex-row mt-2">
                 <button class="btn btn-primary btn-sm" id="btnUseSelectedFrame">اعتماد اللقطة للغرفة الحالية</button>
