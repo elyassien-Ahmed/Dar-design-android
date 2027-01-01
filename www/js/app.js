@@ -691,11 +691,28 @@
     renderConceptsStrip();
   }
 
-  // ---------------- 2D Floor Planner ----------------
+  // ---------------- 3D Studio & 2D Floor Planner ----------------
+  let currentPlanMode = '3d';
+
+  function setPlannerMode(mode) {
+    currentPlanMode = mode;
+    document.querySelectorAll('[data-pmode]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-pmode') === mode));
+    document.getElementById('view3dPanel').classList.toggle('hidden', mode !== '3d');
+    document.getElementById('view2dPanel').classList.toggle('hidden', mode !== '2d');
+    const r = activeRoom();
+    if (mode === '3d') {
+      DAR_3D.setRoom(r);
+    } else {
+      DAR_PLANNER.setRoom(r);
+    }
+  }
+
   function syncPlannerToRoom() {
     const r = activeRoom();
-    document.getElementById('plannerRoomHeading').textContent = `المخطط الهندسي ٢D — ${r.name} (${r.length}×${r.width} م)`;
+    document.getElementById('plannerRoomHeading').textContent = `استوديو 3D والمخطط — ${r.name} (${r.length}×${r.width} م)`;
     DAR_PLANNER.setRoom(r);
+    DAR_3D.setRoom(r);
+    setPlannerMode(currentPlanMode);
 
     // Auto layout buttons by room type
     const autoBox = document.getElementById('autoLayoutBtns');
@@ -718,9 +735,10 @@
     autoBox.querySelectorAll('[data-auto]').forEach((btn) => {
       btn.addEventListener('click', () => {
         DAR_PLANNER.applyAutoLayout(btn.getAttribute('data-auto'));
+        DAR_3D.setRoom(r);
         renderPlannerDiagnostics();
         saveProject(true);
-        toast('✓ تم تطبيق التوزيع الهندسي المقترح');
+        toast('✓ تم تطبيق التوزيع الهندسي المقترح وتحديث الـ 3D');
       });
     });
 
@@ -739,7 +757,9 @@
       btn.addEventListener('click', () => {
         const tmpl = items.find((x) => x.id === btn.getAttribute('data-fid'));
         DAR_PLANNER.addItem(tmpl);
+        DAR_3D.setRoom(r);
         saveProject(true);
+        toast(`✓ أُضيف "${tmpl.name}" في الـ 3D والمخطط`);
       });
     });
 
@@ -840,11 +860,21 @@
     });
 
     DAR_PLANNER.init(document.getElementById('plannerCanvas'), () => {
+      DAR_3D.setRoom(activeRoom());
       renderPlannerDiagnostics();
       saveProject(true);
     });
 
+    DAR_3D.init(document.getElementById('studio3dCanvas'));
+
+    // Load cached online decor catalog immediately (works offline!)
+    DAR_ONLINE.loadCachedCatalog();
     initStudioControls();
+    const localVer = DAR_ONLINE.getLocalVersion();
+    const verEl = document.getElementById('appVersionBadge');
+    if (verEl) verEl.textContent = `v${localVer.name}`;
+    const statStylesEl = document.getElementById('statStylesCount');
+    if (statStylesEl) statStylesEl.textContent = `${DAR_DATA.styles.length} أنماط`;
 
     // Navigation buttons
     document.querySelectorAll('[data-nav]').forEach((btn) => {
@@ -1029,7 +1059,28 @@
       toast('✓ تم حفظ صورة التصميم بدقة عالية');
     });
 
-    // Planner buttons
+    // Planner & 3D mode buttons
+    document.querySelectorAll('[data-pmode]').forEach((btn) => {
+      btn.addEventListener('click', () => setPlannerMode(btn.getAttribute('data-pmode')));
+    });
+    document.querySelectorAll('[data-cam]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-cam]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        DAR_3D.setPreset(btn.getAttribute('data-cam'));
+      });
+    });
+    document.getElementById('btn3dRotate').addEventListener('click', (e) => {
+      const on = DAR_3D.toggleAutoRotate();
+      e.target.classList.toggle('active', on);
+    });
+    document.getElementById('btn3dNight').addEventListener('click', (e) => {
+      const on = DAR_3D.toggleNight();
+      e.target.classList.toggle('active', on);
+    });
+    document.getElementById('btn3dZoomIn').addEventListener('click', () => DAR_3D.zoom(-0.22));
+    document.getElementById('btn3dZoomOut').addEventListener('click', () => DAR_3D.zoom(0.22));
+
     let spotsOn = true, triOn = true;
     document.getElementById('btnToggleSpots').addEventListener('click', (e) => {
       spotsOn = !spotsOn;
@@ -1041,12 +1092,87 @@
       e.target.classList.toggle('active', triOn);
       DAR_PLANNER.setOverlays({ showTriangle: triOn });
     });
-    document.getElementById('btnRotatePlanItem').addEventListener('click', () => DAR_PLANNER.rotateSelected());
-    document.getElementById('btnDeletePlanItem').addEventListener('click', () => DAR_PLANNER.deleteSelected());
-    document.getElementById('btnExportPlan').addEventListener('click', () => {
-      downloadDataUrl(DAR_PLANNER.exportPNG(), `dar-floorplan-${activeRoom().name}.png`);
-      toast('✓ تم تصدير المخطط الهندسي');
+    document.getElementById('btnRotatePlanItem').addEventListener('click', () => {
+      DAR_PLANNER.rotateSelected();
+      DAR_3D.setRoom(activeRoom());
     });
+    document.getElementById('btnDeletePlanItem').addEventListener('click', () => {
+      DAR_PLANNER.deleteSelected();
+      DAR_3D.setRoom(activeRoom());
+    });
+    document.getElementById('btnExportPlan').addEventListener('click', () => {
+      const url = currentPlanMode === '3d' ? DAR_3D.exportPNG() : DAR_PLANNER.exportPNG();
+      downloadDataUrl(url, `dar-${currentPlanMode}-${activeRoom().name}.png`);
+      toast(`✓ تم حفظ صورة ${currentPlanMode === '3d' ? 'المجسم 3D' : 'المخطط الهندسي'}`);
+    });
+
+    // Online Sync, Self-Update & Gemini AI Designer
+    async function runCatalogSync(manual = false) {
+      const badge = document.getElementById('onlineStatusBadge');
+      const box = document.getElementById('onlineAnnouncementBox');
+      if (manual) badge.textContent = 'جاري التحديث...';
+      const res = await DAR_ONLINE.syncCatalog();
+      if (res.ok) {
+        badge.textContent = `متصل • كتالوج ${res.version}`;
+        badge.className = 'badge sage';
+        if (res.announcement) box.textContent = res.announcement;
+        initStudioControls();
+        renderConceptsStrip();
+        const stEl = document.getElementById('statStylesCount');
+        if (stEl) stEl.textContent = `${DAR_DATA.styles.length} أنماط`;
+        if (manual) toast(res.added > 0 ? `✓ تمت إضافة ${res.added} تصميم وديكور جديد من الإنترنت!` : '✓ لديك أحدث ديكورات وتصاميم بالفعل');
+      } else {
+        badge.textContent = res.offline ? 'وضع بدون إنترنت' : 'تعذر التحديث';
+        badge.className = 'badge terra';
+        if (manual) toast(res.msg || 'تعذر الاتصال بالإنترنت');
+      }
+    }
+
+    async function runUpdateCheck(manual = false) {
+      const res = await DAR_ONLINE.checkForUpdate();
+      if (!res.ok) {
+        if (manual) toast('تعذر التحقق من التحديثات — تأكد من الاتصال بالإنترنت');
+        return;
+      }
+      if (res.hasUpdate && res.remote) {
+        const updModal = document.getElementById('updateModal');
+        document.getElementById('updTitle').textContent = res.remote.title || `تحديث جديد v${res.remote.versionName}`;
+        const notes = Array.isArray(res.remote.notes)
+          ? res.remote.notes.map((n) => `<li>${n}</li>`).join('')
+          : '';
+        document.getElementById('updBody').innerHTML = `
+          <p style="margin-top:0">إصدارك الحالي: <strong>v${res.local.name}</strong> ← الإصدار الجديد: <strong>v${res.remote.versionName}</strong></p>
+          <ul style="padding-inline-start:18px;margin:8px 0">${notes}</ul>
+        `;
+        document.getElementById('btnDownloadUpdate').onclick = () => {
+          DAR_ONLINE.openExternal(res.remote.apkDownloadUrl || 'https://github.com/elyassien-Ahmed/Dar-design-android/actions');
+        };
+        updModal.classList.add('open');
+      } else if (manual) {
+        toast(`✓ التطبيق محدث لأحدث إصدار (v${res.local.name})`);
+      }
+    }
+
+    document.getElementById('btnSyncDecorOnline').addEventListener('click', () => runCatalogSync(true));
+    document.getElementById('btnCheckAppUpdate').addEventListener('click', () => runUpdateCheck(true));
+    document.getElementById('btnCloseUpdate').addEventListener('click', () => document.getElementById('updateModal').classList.remove('open'));
+
+    document.getElementById('btnAskAiDesigner').addEventListener('click', async () => {
+      const out = document.getElementById('aiDesignerResult');
+      out.textContent = 'جاري التواصل مع مهندس الذكاء الاصطناعي عبر الإنترنت...';
+      const res = await DAR_ONLINE.askGeminiDesigner(activeRoom(), project.aiKey);
+      if (res.ok) {
+        out.textContent = res.text;
+        toast('✓ وصل اقتراح المصمم الذكي لغرفتك');
+      } else {
+        out.textContent = res.msg;
+        toast(res.msg);
+      }
+    });
+
+    // Run soft background sync & update check on launch
+    runCatalogSync(false);
+    setTimeout(() => runUpdateCheck(false), 1800);
 
     // BOQ actions
     document.getElementById('selCurrency').addEventListener('change', (e) => {

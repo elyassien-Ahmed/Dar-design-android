@@ -106,10 +106,10 @@
           </button>
           <button class="quick-action" data-go="planner">
             <div class="quick-icon sage">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9L12 2z"/><path d="M12 20v-9M12 11l8-4.5M12 11L4 6.5"/></svg>
             </div>
-            <div class="quick-title">المخطط والفرش</div>
-            <div class="quick-desc">توزيع ٢D ومثلث عمل المطبخ</div>
+            <div class="quick-title">استوديو 3D والمخطط</div>
+            <div class="quick-desc">دوران 360° وتوزيع فرش ومطبخ 2D/3D</div>
           </button>
           <button class="quick-action" data-go="boq">
             <div class="quick-icon info">
@@ -128,6 +128,21 @@
           <button class="btn btn-outline btn-sm" id="btnQuickNewRoom">+ غرفة جديدة</button>
         </div>
         <div class="h-scroll" id="homeRoomsStrip"></div>
+
+        <div class="section-head">
+          <h2 class="section-title">التحديثات الأونلاين والديكورات الجديدة</h2>
+          <span class="badge sage" id="onlineStatusBadge">جاري الفحص...</span>
+        </div>
+        <div class="card">
+          <div id="onlineAnnouncementBox" class="muted" style="line-height:1.65;color:var(--ink-secondary);font-size:12.5px;margin-bottom:10px">
+            يتصل التطبيق بالإنترنت لجلب أحدث الألوان والديكورات والأنماط والتحقق من التحديثات تلقائياً.
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-primary btn-sm" id="btnSyncDecorOnline">🔄 تحديث الديكورات أونلاين</button>
+            <button class="btn btn-outline btn-sm" id="btnCheckAppUpdate">⬆ فحص تحديث التطبيق</button>
+            <span class="muted" id="appVersionBadge" style="margin-inline-start:auto;font-weight:700">v2.0.0</span>
+          </div>
+        </div>
 
         <div class="section-head">
           <h2 class="section-title">نصائح هندسية من الاستوديو</h2>
@@ -313,6 +328,17 @@
               <span style="font-size:12.5px;font-weight:800">مقترحات الأنماط السريعة (بضغطة واحدة)</span>
             </div>
             <div class="h-scroll" id="conceptsStrip"></div>
+
+            <!-- AI Online Interior Designer Box -->
+            <div class="card mt-3">
+              <div class="flex-between mb-2">
+                <strong style="font-size:13.5px">✨ المصمم الذكي أونلاين (Gemini AI)</strong>
+                <button class="btn btn-primary btn-sm" id="btnAskAiDesigner">اقترح تصميماً لغرفتي</button>
+              </div>
+              <div id="aiDesignerResult" class="muted" style="font-size:12.5px;line-height:1.75;white-space:pre-line;color:var(--ink-secondary)">
+                أضف مفتاح Gemini API من الإعدادات ليقترح لك الذكاء الاصطناعي ألوان وتوزيع فرش وديكورات مخصصة لمقاسات غرفتك عبر الإنترنت.
+              </div>
+            </div>
           </div>
 
           <div>
@@ -406,26 +432,53 @@
         </div>
       </section>
 
-      <!-- ==================== SCREEN 4: 2D FLOOR PLANNER ==================== -->
+      <!-- ==================== SCREEN 4: 3D STUDIO & 2D FLOOR PLANNER ==================== -->
       <section class="screen" id="screen-planner">
         <div class="flex-between mb-2">
           <div>
-            <h2 class="section-title" id="plannerRoomHeading">المخطط الهندسي ٢D وتوزيع الفرش</h2>
-            <p class="section-sub">اسحب القطع لتعديل مواقعها بمقياس رسم حقيقي (المربع = 50 سم)</p>
+            <h2 class="section-title" id="plannerRoomHeading">استوديو 3D والمخطط الهندسي</h2>
+            <p class="section-sub">بدّل بين المجسم ثلاثي الأبعاد (360°) والمخطط الهندسي 2D بمقياس رسم حقيقي</p>
           </div>
-          <button class="btn btn-outline btn-sm" id="btnExportPlan">📐 تصدير المخطط</button>
+          <button class="btn btn-outline btn-sm" id="btnExportPlan">💾 حفظ الصورة</button>
+        </div>
+
+        <div class="seg-tabs" style="margin-top:0;margin-bottom:12px">
+          <button class="seg-tab active" data-pmode="3d">🧊 عرض 3D تفاعلي (360°)</button>
+          <button class="seg-tab" data-pmode="2d">📐 مخطط 2D وتعديل الفرش</button>
         </div>
 
         <div class="desktop-split">
           <div>
-            <div class="planner-wrap">
-              <canvas id="plannerCanvas"></canvas>
+            <!-- 3D Interactive View -->
+            <div id="view3dPanel">
+              <div class="planner-wrap" style="background:#141210">
+                <canvas id="studio3dCanvas"></canvas>
+              </div>
+              <div class="planner-toolbar">
+                <button class="chip-btn active" data-cam="iso">منظور شامل</button>
+                <button class="chip-btn" data-cam="eye">جولة داخلية</button>
+                <button class="chip-btn" data-cam="top">رؤية علوية</button>
+                <button class="chip-btn" data-cam="ceil">السقف والسبوتات</button>
+              </div>
+              <div class="planner-toolbar">
+                <button class="chip-btn" id="btn3dRotate">🔄 دوران تلقائي</button>
+                <button class="chip-btn" id="btn3dNight">🌙 إضاءة ليلية</button>
+                <button class="chip-btn" id="btn3dZoomIn">تكبير +</button>
+                <button class="chip-btn" id="btn3dZoomOut">تصغير -</button>
+              </div>
             </div>
-            <div class="planner-toolbar">
-              <button class="chip-btn active" id="btnToggleSpots">💡 شبكة السبوتات</button>
-              <button class="chip-btn active" id="btnToggleTriangle">📐 مثلث المطبخ</button>
-              <button class="chip-btn" id="btnRotatePlanItem">↻ تدوير 90°</button>
-              <button class="chip-btn" id="btnDeletePlanItem" style="color:var(--terra)">🗑 حذف قطعة</button>
+
+            <!-- 2D Interactive Floor Planner -->
+            <div id="view2dPanel" class="hidden">
+              <div class="planner-wrap">
+                <canvas id="plannerCanvas"></canvas>
+              </div>
+              <div class="planner-toolbar">
+                <button class="chip-btn active" id="btnToggleSpots">💡 شبكة السبوتات</button>
+                <button class="chip-btn active" id="btnToggleTriangle">📐 مثلث المطبخ</button>
+                <button class="chip-btn" id="btnRotatePlanItem">↻ تدوير 90°</button>
+                <button class="chip-btn" id="btnDeletePlanItem" style="color:var(--terra)">🗑 حذف قطعة</button>
+              </div>
             </div>
             <div id="plannerDiagnostics"></div>
           </div>
@@ -530,8 +583,8 @@
         <span>التصميم</span>
       </button>
       <button class="nav-btn" data-nav="planner">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-        <span>المخطط</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9L12 2z"/><path d="M12 20v-9M12 11l8-4.5M12 11L4 6.5"/></svg>
+        <span>3D والمخطط</span>
       </button>
       <button class="nav-btn" data-nav="boq">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -583,6 +636,20 @@
     </div>
   </div>
 
+  <!-- App Update Available Modal -->
+  <div class="modal-backdrop" id="updateModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="updTitle">تحديث جديد متاح!</h3>
+        <button class="icon-btn" id="btnCloseUpdate" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="updBody" style="font-size:13px;line-height:1.75;color:var(--ink-secondary)"></div>
+      <div class="flex-row mt-3">
+        <button class="btn btn-primary btn-block" id="btnDownloadUpdate">تحميل التحديث الجديد الآن</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script src="./js/data.js"></script>
@@ -590,6 +657,8 @@
   <script src="./js/calculators.js"></script>
   <script src="./js/photo-studio.js"></script>
   <script src="./js/planner.js"></script>
+  <script src="./js/studio-3d.js"></script>
+  <script src="./js/online-sync.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

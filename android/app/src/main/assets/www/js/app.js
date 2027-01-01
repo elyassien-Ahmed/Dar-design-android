@@ -312,6 +312,27 @@
     reader.readAsDataURL(file);
   }
 
+  // Native Android MediaMetadataRetriever callbacks
+  window.onNativeVideoFrames = function (frames) {
+    const badge = document.getElementById('videoStatusBadge');
+    if (Array.isArray(frames) && frames.length > 0) {
+      extractedFrames = frames;
+      selectedFrameIdx = 0;
+      badge.textContent = `تم استخراج ${extractedFrames.length} لقطات بنجاح`;
+      renderExtractedFrames();
+      toast(`✓ تم استخراج ${extractedFrames.length} لقطات من الفيديو`);
+    } else {
+      badge.textContent = 'لم يتم استخراج لقطات';
+      toast('لم نتمكن من استخراج صور من هذا الفيديو');
+    }
+  };
+
+  window.onNativeVideoError = function (msg) {
+    const badge = document.getElementById('videoStatusBadge');
+    badge.textContent = msg || 'تعذر قراءة الفيديو';
+    toast(msg || 'تعذر قراءة الفيديو — جرب فيديو آخر');
+  };
+
   function handleVideoFile(file) {
     if (!file) return;
     const card = document.getElementById('videoExtractorCard');
@@ -324,13 +345,33 @@
     strip.innerHTML = '';
     extractedFrames = [];
 
-    const url = URL.createObjectURL(file);
-    vid.src = url;
-    vid.muted = true;
-    vid.playsInline = true;
+    // Use native Android MediaMetadataRetriever when running inside the APK (handles H.265, 4K, MOV, MP4, 3GP)
+    if (window.AndroidBridge && typeof window.AndroidBridge.extractVideoFrames === 'function') {
+      try {
+        if (typeof window.AndroidBridge.hasSelectedVideo !== 'function' || window.AndroidBridge.hasSelectedVideo()) {
+          window.AndroidBridge.extractVideoFrames(6);
+          return;
+        }
+      } catch (_) {}
+    }
 
-    vid.onloadedmetadata = async () => {
-      const dur = Math.max(0.5, vid.duration || 5);
+    // Fallback HTML5 decoder for desktop / mobile browser PWA
+    const url = URL.createObjectURL(file);
+    let finished = false;
+    let started = false;
+
+    const cleanup = () => {
+      vid.onloadedmetadata = null;
+      vid.onloadeddata = null;
+      vid.onseeked = null;
+      vid.onerror = null;
+      try { URL.revokeObjectURL(url); } catch (_) {}
+    };
+
+    const runExtraction = async () => {
+      if (started || finished) return;
+      started = true;
+      const dur = Math.max(0.5, Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 5);
       const count = 6;
       const canvas = document.createElement('canvas');
       canvas.width = 960;
@@ -338,34 +379,66 @@
       const ctx = canvas.getContext('2d');
 
       for (let i = 0; i < count; i++) {
-        const t = Math.min(dur - 0.1, (dur / (count + 1)) * (i + 1));
+        const t = Math.min(Math.max(0.05, dur - 0.1), (dur / (count + 1)) * (i + 1));
         await new Promise((res) => {
+          let done = false;
+          const timer = setTimeout(() => {
+            if (!done) { done = true; res(); }
+          }, 3000);
           vid.onseeked = () => {
-            const vr = vid.videoWidth / vid.videoHeight || 4 / 3;
-            const cr = 960 / 720;
-            let dw = 960, dh = 720, dx = 0, dy = 0;
-            if (vr > cr) { dw = 720 * vr; dx = (960 - dw) / 2; }
-            else { dh = 960 / vr; dy = (720 - dh) / 2; }
-            ctx.fillStyle = '#000';
-            ctx.fillRect(0, 0, 960, 720);
-            ctx.drawImage(vid, dx, dy, dw, dh);
-            extractedFrames.push({ time: t.toFixed(1), dataUrl: canvas.toDataURL('image/jpeg', 0.82) });
-            res();
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            setTimeout(() => {
+              try {
+                const vw = vid.videoWidth || 960;
+                const vh = vid.videoHeight || 720;
+                const vr = vw / vh;
+                const cr = 960 / 720;
+                let dw = 960, dh = 720, dx = 0, dy = 0;
+                if (vr > cr) { dw = 720 * vr; dx = (960 - dw) / 2; }
+                else { dh = 960 / vr; dy = (720 - dh) / 2; }
+                ctx.fillStyle = '#110F0D';
+                ctx.fillRect(0, 0, 960, 720);
+                ctx.drawImage(vid, dx, dy, dw, dh);
+                extractedFrames.push({ time: t.toFixed(1), dataUrl: canvas.toDataURL('image/jpeg', 0.82) });
+              } catch (_) {}
+              res();
+            }, 80);
           };
-          vid.currentTime = t;
+          try { vid.currentTime = t; } catch (_) { clearTimeout(timer); res(); }
         });
       }
 
-      URL.revokeObjectURL(url);
-      badge.textContent = `تم استخراج ${extractedFrames.length} لقطات`;
-      selectedFrameIdx = 0;
-      renderExtractedFrames();
+      finished = true;
+      cleanup();
+      if (extractedFrames.length > 0) {
+        badge.textContent = `تم استخراج ${extractedFrames.length} لقطات`;
+        selectedFrameIdx = 0;
+        renderExtractedFrames();
+        toast(`✓ تم استخراج ${extractedFrames.length} لقطات من الفيديو`);
+      } else {
+        badge.textContent = 'تعذر استخراج لقطات من هذا الفيديو';
+        toast('جرب اختيار فيديو أقصر بصيغة MP4');
+      }
     };
 
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.preload = 'auto';
+    vid.onloadedmetadata = runExtraction;
+    vid.onloadeddata = runExtraction;
     vid.onerror = () => {
-      badge.textContent = 'تعذر قراءة صيغة الفيديو';
+      if (finished) return;
+      finished = true;
+      const code = vid.error ? ` (كود ${vid.error.code})` : '';
+      cleanup();
+      badge.textContent = 'تعذر قراءة صيغة الفيديو' + code;
       toast('يرجى اختيار فيديو بصيغة MP4 أو MOV أو WebM');
     };
+
+    vid.src = url;
+    try { vid.load(); } catch (_) {}
   }
 
   function renderExtractedFrames() {
@@ -618,11 +691,28 @@
     renderConceptsStrip();
   }
 
-  // ---------------- 2D Floor Planner ----------------
+  // ---------------- 3D Studio & 2D Floor Planner ----------------
+  let currentPlanMode = '3d';
+
+  function setPlannerMode(mode) {
+    currentPlanMode = mode;
+    document.querySelectorAll('[data-pmode]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-pmode') === mode));
+    document.getElementById('view3dPanel').classList.toggle('hidden', mode !== '3d');
+    document.getElementById('view2dPanel').classList.toggle('hidden', mode !== '2d');
+    const r = activeRoom();
+    if (mode === '3d') {
+      DAR_3D.setRoom(r);
+    } else {
+      DAR_PLANNER.setRoom(r);
+    }
+  }
+
   function syncPlannerToRoom() {
     const r = activeRoom();
-    document.getElementById('plannerRoomHeading').textContent = `المخطط الهندسي ٢D — ${r.name} (${r.length}×${r.width} م)`;
+    document.getElementById('plannerRoomHeading').textContent = `استوديو 3D والمخطط — ${r.name} (${r.length}×${r.width} م)`;
     DAR_PLANNER.setRoom(r);
+    DAR_3D.setRoom(r);
+    setPlannerMode(currentPlanMode);
 
     // Auto layout buttons by room type
     const autoBox = document.getElementById('autoLayoutBtns');
@@ -645,9 +735,10 @@
     autoBox.querySelectorAll('[data-auto]').forEach((btn) => {
       btn.addEventListener('click', () => {
         DAR_PLANNER.applyAutoLayout(btn.getAttribute('data-auto'));
+        DAR_3D.setRoom(r);
         renderPlannerDiagnostics();
         saveProject(true);
-        toast('✓ تم تطبيق التوزيع الهندسي المقترح');
+        toast('✓ تم تطبيق التوزيع الهندسي المقترح وتحديث الـ 3D');
       });
     });
 
@@ -666,7 +757,9 @@
       btn.addEventListener('click', () => {
         const tmpl = items.find((x) => x.id === btn.getAttribute('data-fid'));
         DAR_PLANNER.addItem(tmpl);
+        DAR_3D.setRoom(r);
         saveProject(true);
+        toast(`✓ أُضيف "${tmpl.name}" في الـ 3D والمخطط`);
       });
     });
 
@@ -767,11 +860,21 @@
     });
 
     DAR_PLANNER.init(document.getElementById('plannerCanvas'), () => {
+      DAR_3D.setRoom(activeRoom());
       renderPlannerDiagnostics();
       saveProject(true);
     });
 
+    DAR_3D.init(document.getElementById('studio3dCanvas'));
+
+    // Load cached online decor catalog immediately (works offline!)
+    DAR_ONLINE.loadCachedCatalog();
     initStudioControls();
+    const localVer = DAR_ONLINE.getLocalVersion();
+    const verEl = document.getElementById('appVersionBadge');
+    if (verEl) verEl.textContent = `v${localVer.name}`;
+    const statStylesEl = document.getElementById('statStylesCount');
+    if (statStylesEl) statStylesEl.textContent = `${DAR_DATA.styles.length} أنماط`;
 
     // Navigation buttons
     document.querySelectorAll('[data-nav]').forEach((btn) => {
@@ -812,10 +915,10 @@
     document.getElementById('btnCloseApk').addEventListener('click', () => apkModal.classList.remove('open'));
 
     // Capture inputs
-    document.getElementById('inputCameraPhoto').addEventListener('change', (e) => handlePhotoFile(e.target.files[0]));
-    document.getElementById('inputGalleryPhoto').addEventListener('change', (e) => handlePhotoFile(e.target.files[0]));
-    document.getElementById('inputCameraVideo').addEventListener('change', (e) => handleVideoFile(e.target.files[0]));
-    document.getElementById('inputGalleryVideo').addEventListener('change', (e) => handleVideoFile(e.target.files[0]));
+    document.getElementById('inputCameraPhoto').addEventListener('change', (e) => { handlePhotoFile(e.target.files[0]); e.target.value = ''; });
+    document.getElementById('inputGalleryPhoto').addEventListener('change', (e) => { handlePhotoFile(e.target.files[0]); e.target.value = ''; });
+    document.getElementById('inputCameraVideo').addEventListener('change', (e) => { handleVideoFile(e.target.files[0]); e.target.value = ''; });
+    document.getElementById('inputGalleryVideo').addEventListener('change', (e) => { handleVideoFile(e.target.files[0]); e.target.value = ''; });
     document.getElementById('inputMeasureFile').addEventListener('change', (e) => handleMeasurementsImport(e.target.files[0]));
     document.getElementById('inputFloorplan').addEventListener('change', (e) => {
       const f = e.target.files[0];
@@ -956,7 +1059,28 @@
       toast('✓ تم حفظ صورة التصميم بدقة عالية');
     });
 
-    // Planner buttons
+    // Planner & 3D mode buttons
+    document.querySelectorAll('[data-pmode]').forEach((btn) => {
+      btn.addEventListener('click', () => setPlannerMode(btn.getAttribute('data-pmode')));
+    });
+    document.querySelectorAll('[data-cam]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-cam]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        DAR_3D.setPreset(btn.getAttribute('data-cam'));
+      });
+    });
+    document.getElementById('btn3dRotate').addEventListener('click', (e) => {
+      const on = DAR_3D.toggleAutoRotate();
+      e.target.classList.toggle('active', on);
+    });
+    document.getElementById('btn3dNight').addEventListener('click', (e) => {
+      const on = DAR_3D.toggleNight();
+      e.target.classList.toggle('active', on);
+    });
+    document.getElementById('btn3dZoomIn').addEventListener('click', () => DAR_3D.zoom(-0.22));
+    document.getElementById('btn3dZoomOut').addEventListener('click', () => DAR_3D.zoom(0.22));
+
     let spotsOn = true, triOn = true;
     document.getElementById('btnToggleSpots').addEventListener('click', (e) => {
       spotsOn = !spotsOn;
@@ -968,12 +1092,87 @@
       e.target.classList.toggle('active', triOn);
       DAR_PLANNER.setOverlays({ showTriangle: triOn });
     });
-    document.getElementById('btnRotatePlanItem').addEventListener('click', () => DAR_PLANNER.rotateSelected());
-    document.getElementById('btnDeletePlanItem').addEventListener('click', () => DAR_PLANNER.deleteSelected());
-    document.getElementById('btnExportPlan').addEventListener('click', () => {
-      downloadDataUrl(DAR_PLANNER.exportPNG(), `dar-floorplan-${activeRoom().name}.png`);
-      toast('✓ تم تصدير المخطط الهندسي');
+    document.getElementById('btnRotatePlanItem').addEventListener('click', () => {
+      DAR_PLANNER.rotateSelected();
+      DAR_3D.setRoom(activeRoom());
     });
+    document.getElementById('btnDeletePlanItem').addEventListener('click', () => {
+      DAR_PLANNER.deleteSelected();
+      DAR_3D.setRoom(activeRoom());
+    });
+    document.getElementById('btnExportPlan').addEventListener('click', () => {
+      const url = currentPlanMode === '3d' ? DAR_3D.exportPNG() : DAR_PLANNER.exportPNG();
+      downloadDataUrl(url, `dar-${currentPlanMode}-${activeRoom().name}.png`);
+      toast(`✓ تم حفظ صورة ${currentPlanMode === '3d' ? 'المجسم 3D' : 'المخطط الهندسي'}`);
+    });
+
+    // Online Sync, Self-Update & Gemini AI Designer
+    async function runCatalogSync(manual = false) {
+      const badge = document.getElementById('onlineStatusBadge');
+      const box = document.getElementById('onlineAnnouncementBox');
+      if (manual) badge.textContent = 'جاري التحديث...';
+      const res = await DAR_ONLINE.syncCatalog();
+      if (res.ok) {
+        badge.textContent = `متصل • كتالوج ${res.version}`;
+        badge.className = 'badge sage';
+        if (res.announcement) box.textContent = res.announcement;
+        initStudioControls();
+        renderConceptsStrip();
+        const stEl = document.getElementById('statStylesCount');
+        if (stEl) stEl.textContent = `${DAR_DATA.styles.length} أنماط`;
+        if (manual) toast(res.added > 0 ? `✓ تمت إضافة ${res.added} تصميم وديكور جديد من الإنترنت!` : '✓ لديك أحدث ديكورات وتصاميم بالفعل');
+      } else {
+        badge.textContent = res.offline ? 'وضع بدون إنترنت' : 'تعذر التحديث';
+        badge.className = 'badge terra';
+        if (manual) toast(res.msg || 'تعذر الاتصال بالإنترنت');
+      }
+    }
+
+    async function runUpdateCheck(manual = false) {
+      const res = await DAR_ONLINE.checkForUpdate();
+      if (!res.ok) {
+        if (manual) toast('تعذر التحقق من التحديثات — تأكد من الاتصال بالإنترنت');
+        return;
+      }
+      if (res.hasUpdate && res.remote) {
+        const updModal = document.getElementById('updateModal');
+        document.getElementById('updTitle').textContent = res.remote.title || `تحديث جديد v${res.remote.versionName}`;
+        const notes = Array.isArray(res.remote.notes)
+          ? res.remote.notes.map((n) => `<li>${n}</li>`).join('')
+          : '';
+        document.getElementById('updBody').innerHTML = `
+          <p style="margin-top:0">إصدارك الحالي: <strong>v${res.local.name}</strong> ← الإصدار الجديد: <strong>v${res.remote.versionName}</strong></p>
+          <ul style="padding-inline-start:18px;margin:8px 0">${notes}</ul>
+        `;
+        document.getElementById('btnDownloadUpdate').onclick = () => {
+          DAR_ONLINE.openExternal(res.remote.apkDownloadUrl || 'https://github.com/elyassien-Ahmed/Dar-design-android/actions');
+        };
+        updModal.classList.add('open');
+      } else if (manual) {
+        toast(`✓ التطبيق محدث لأحدث إصدار (v${res.local.name})`);
+      }
+    }
+
+    document.getElementById('btnSyncDecorOnline').addEventListener('click', () => runCatalogSync(true));
+    document.getElementById('btnCheckAppUpdate').addEventListener('click', () => runUpdateCheck(true));
+    document.getElementById('btnCloseUpdate').addEventListener('click', () => document.getElementById('updateModal').classList.remove('open'));
+
+    document.getElementById('btnAskAiDesigner').addEventListener('click', async () => {
+      const out = document.getElementById('aiDesignerResult');
+      out.textContent = 'جاري التواصل مع مهندس الذكاء الاصطناعي عبر الإنترنت...';
+      const res = await DAR_ONLINE.askGeminiDesigner(activeRoom(), project.aiKey);
+      if (res.ok) {
+        out.textContent = res.text;
+        toast('✓ وصل اقتراح المصمم الذكي لغرفتك');
+      } else {
+        out.textContent = res.msg;
+        toast(res.msg);
+      }
+    });
+
+    // Run soft background sync & update check on launch
+    runCatalogSync(false);
+    setTimeout(() => runUpdateCheck(false), 1800);
 
     // BOQ actions
     document.getElementById('selCurrency').addEventListener('change', (e) => {

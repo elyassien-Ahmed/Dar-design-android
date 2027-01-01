@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dar-design-v1.0';
+const CACHE_NAME = 'dar-design-v2.0';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,8 @@ const ASSETS = [
   './js/calculators.js',
   './js/photo-studio.js',
   './js/planner.js',
+  './js/studio-3d.js',
+  './js/online-sync.js',
   './js/app.js',
   './icons/icon-192.svg',
   './icons/icon-512.svg'

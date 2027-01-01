@@ -1,0 +1,14 @@
+{
+  "versionCode": 3,
+  "versionName": "2.0.0",
+  "releaseDate": "2027-01-01",
+  "title": "التحديث الكبير 2.0 — استوديو 3D + تحديثات الإنترنت",
+  "notes": [
+    "إضافة استوديو التصميم ثلاثي الأبعاد (3D) مع دوران 360° وزوايا كاميرا متعددة",
+    "الاتصال بالإنترنت لتحديث الديكورات والألوان والتصاميم تلقائياً بدون إعادة تثبيت",
+    "نظام فحص التحديثات التلقائي مع إشعار فوري داخل التطبيق",
+    "مساعد التصميم الذكي بالإنترنت (Gemini AI) لاقتراح أفكار مخصصة لغرفتك"
+  ],
+  "apkDownloadUrl": "https://github.com/elyassien-Ahmed/Dar-design-android/actions",
+  "catalogUrl": "https://raw.githubusercontent.com/elyassien-Ahmed/Dar-design-android/main/online/catalog.json"
+}

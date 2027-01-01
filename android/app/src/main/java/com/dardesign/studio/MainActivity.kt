@@ -10,6 +10,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Rect
 import android.media.MediaMetadataRetriever
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -85,6 +87,37 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class AndroidBridge {
+        @JavascriptInterface
+        fun getAppVersionCode(): Int {
+            return 3
+        }
+
+        @JavascriptInterface
+        fun getAppVersionName(): String {
+            return "2.0.0"
+        }
+
+        @JavascriptInterface
+        fun isNetworkAvailable(): Boolean {
+            return try {
+                val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+                val net = cm.activeNetwork ?: return false
+                val caps = cm.getNetworkCapabilities(net) ?: return false
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun openExternalUrl(url: String) {
+            try {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                startActivity(intent)
+            } catch (_: Exception) {
+            }
+        }
+
         @JavascriptInterface
         fun hasSelectedVideo(): Boolean {
             return lastSelectedVideoUri != null
